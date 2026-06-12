@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🩲 Chaddi Gang · WC2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08100d;
+  --surface:#0f1a15;
+  --card:#152019;
+  --card-hi:#1a2b20;
+  --border:#1f3028;
+  --border-hi:#2e4438;
+  --txt:#deeee4;
+  --txt2:#8aaa94;
+  --txt3:#4d6657;
+  --lime:#a8ff47;
+  --lime-dim:#6baa22;
+  --green:#27c96e;
+  --gold:#ffca3a;
+  --red:#ff5252;
+  --blue:#4db8ff;
+  --orange:#ff8c42;
+  --purple:#c084fc;
+  --r:6px;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:'Space Grotesk',sans-serif;font-size:14px;line-height:1.5}
+button,a,[onclick]{cursor:pointer}
+
+/* ── FOOTBALL CURSOR FOLLOWER ── */
+#ball-cursor{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  font-size:22px;line-height:1;
+  transform:translate(-50%,-50%);
+  transition:transform .08s ease;
+  user-select:none;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));
+}
+.mono{font-family:'Space Mono',monospace}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(180deg,rgba(168,255,71,.07) 0%,transparent 100%);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(16px);
+}
+.hinner{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.today-badge{background:rgba(168,255,71,.12);border:1px solid rgba(168,255,71,.3);color:var(--lime);font-size:11px;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.hright{margin-left:auto;font-size:12px;color:var(--txt2)}
+
+/* ── NAV TABS ── */
+.nav-tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:3px;width:fit-content}
+.nav-tab{background:transparent;border:none;color:var(--txt2);font-family:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:4px;cursor:pointer;transition:.15s;white-space:nowrap}
+.nav-tab:hover{color:var(--txt)}
+.nav-tab.on{background:var(--card-hi);color:var(--lime);border:1px solid var(--border-hi)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:1300px;margin:0 auto;padding:20px 20px 80px}
+.section{display:none}.section.on{display:block}
+
+/* ── TODAY STRIP ── */
+.today-strip{
+  background:linear-gradient(135deg,var(--card) 0%,rgba(168,255,71,.05) 100%);
+  border:1px solid rgba(168,255,71,.2);border-radius:var(--r);
+  padding:14px 18px;margin-bottom:20px;
+}
+.ts-title{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ts-matches{display:flex;flex-wrap:wrap;gap:8px}
+.ts-match{
+  background:var(--card-hi);border:1px solid var(--border-hi);border-radius:var(--r);
+  padding:8px 12px;display:flex;flex-direction:column;gap:4px;min-width:180px;
+}
+.ts-match-teams{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ts-match-vs{font-size:11px;color:var(--txt3)}
+.ts-owner-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.owner-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--surface);border:1px solid var(--border)}
+.no-match-today{color:var(--txt2);font-size:13px}
+
+/* ── MATCHDAY GRID (main view) ── */
+.view-title{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.view-sub{font-size:13px;color:var(--txt2);margin-bottom:18px}
+
+.day-block{margin-bottom:28px}
+.day-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:10px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+.day-label{font-weight:700;font-size:15px}
+.day-date{font-size:12px;color:var(--txt2);font-family:'Space Mono',monospace}
+.day-count{font-size:11px;color:var(--txt3);margin-left:auto}
+.day-is-today .day-label{color:var(--lime)}
+.day-is-today .day-header{border-color:rgba(168,255,71,.3)}
+
+.match-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+
+/* ── MATCH CARD ── */
+.match-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;transition:border-color .15s;
+}
+.match-card.has-players{border-color:var(--border-hi)}
+.match-card.is-today{border-color:rgba(168,255,71,.35);background:linear-gradient(135deg,var(--card) 0%,rgba(168,255,71,.04) 100%)}
+
+.mc-top{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.mc-flags{display:flex;align-items:center;gap:6px;font-size:18px}
+.mc-vs{font-size:10px;color:var(--txt3);font-weight:700}
+.mc-teams{flex:1}
+.mc-t1{font-weight:700;font-size:14px}
+.mc-t2{font-size:12px;color:var(--txt2)}
+.mc-count-badge{
+  font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.mc-count-badge.zero{background:var(--surface);color:var(--txt3);border:1px solid var(--border)}
+.mc-count-badge.some{background:rgba(168,255,71,.15);color:var(--lime);border:1px solid rgba(168,255,71,.3)}
+.mc-count-badge.many{background:rgba(168,255,71,.25);color:var(--lime);border:1px solid rgba(168,255,71,.5);box-shadow:0 0 12px rgba(168,255,71,.2)}
+
+.mc-players{padding:10px 14px}
+.mc-no-players{padding:8px 14px;font-size:11px;color:var(--txt3)}
+.mc-group-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:6px}
+
+.player-line{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.player-line:last-child{border-bottom:none}
+.pl-owner{font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:3px;white-space:nowrap;flex-shrink:0}
+.pl-name{font-size:12px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-country{font-size:11px}
+.pos-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:2px;flex-shrink:0}
+.pos-FWD{background:rgba(255,82,82,.15);color:#ff8080}
+.pos-MID{background:rgba(168,255,71,.12);color:#a8ff47}
+.pos-DEF{background:rgba(77,184,255,.12);color:#7dcfff}
+.pos-GK{background:rgba(255,202,58,.12);color:var(--gold)}
+
+/* ── SQUAD VIEW ── */
+.manager-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.mf-btn{
+  background:var(--surface);border:1px solid var(--border);color:var(--txt2);
+  font-family:inherit;font-size:12px;font-weight:600;padding:6px 14px;border-radius:99px;cursor:pointer;transition:.15s;
+  display:flex;align-items:center;gap:6px;
+}
+.mf-btn:hover{border-color:var(--border-hi);color:var(--txt)}
+.mf-btn.on{background:var(--card-hi);border-color:var(--lime);color:var(--lime)}
+.mf-btn .cnt{font-size:10px;background:rgba(168,255,71,.15);color:var(--lime);padding:1px 6px;border-radius:99px}
+
+.squad-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.sc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+.sc-head:hover{background:var(--card-hi)}
+.sc-name{font-weight:700;font-size:16px;flex:1}
+.sc-meta{font-size:12px;color:var(--txt2)}
+.sc-stats{display:flex;gap:12px;align-items:center}
+.sc-stat{text-align:center}
+.sc-stat .sv{font-size:16px;font-weight:700;font-family:'Space Mono',monospace}
+.sc-stat .sl{font-size:9px;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase}
+.sv.playing{color:var(--lime)}
+.sv.tomorrow{color:var(--blue)}
+.sc-toggle{color:var(--txt3);font-size:18px;transition:transform .2s}
+.sc-toggle.open{transform:rotate(90deg)}
+.sc-body{display:none;padding:0 16px 14px}
+.sc-body.open{display:block}
+
+.sc-player-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.sc-player-row:last-child{border-bottom:none}
+.sc-flag{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.sc-pname{font-size:13px;font-weight:600;flex:1}
+.sc-country{font-size:11px;color:var(--txt2);width:80px}
+.sc-next{font-size:11px;color:var(--txt2);flex:1;text-align:right}
+.sc-next .match-soon{color:var(--lime);font-weight:600}
+.sc-next .match-today{color:var(--lime);font-weight:700}
+.sc-next .match-tomorrow{color:var(--blue);font-weight:600}
+.sc-next .match-week{color:var(--txt2)}
+
+/* ── STATUS PILLS ── */
+.status-pill{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.sp-today{background:rgba(168,255,71,.18);color:var(--lime);border:1px solid rgba(168,255,71,.35)}
+.sp-tomorrow{background:rgba(77,184,255,.15);color:var(--blue);border:1px solid rgba(77,184,255,.3)}
+.sp-soon{background:rgba(255,140,66,.12);color:var(--orange);border:1px solid rgba(255,140,66,.25)}
+.sp-later{background:var(--surface);color:var(--txt3);border:1px solid var(--border)}
+
+/* ── SEARCH ── */
+.search-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:200px}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.35}
+.search-box input{
+  width:100%;background:var(--surface);border:1px solid var(--border);color:var(--txt);
+  font-family:inherit;font-size:13px;padding:9px 12px 9px 34px;border-radius:var(--r);outline:none;transition:.15s;
+}
+.search-box input::placeholder{color:var(--txt3)}
+.search-box input:focus{border-color:rgba(168,255,71,.4);box-shadow:0 0 0 1px rgba(168,255,71,.15)}
+
+/* ── UTILITY ── */
+.empty{padding:40px;text-align:center;color:var(--txt3);font-size:13px}
+.flag-lg{font-size:22px}
+.sep{height:1px;background:var(--border);margin:20px 0}
+
+/* ── TEAM COLORS for owner tags (cycled) ── */
+.oc-0{background:rgba(168,255,71,.15);color:#a8ff47;border-color:rgba(168,255,71,.3)}
+.oc-1{background:rgba(77,184,255,.15);color:#4db8ff;border-color:rgba(77,184,255,.3)}
+.oc-2{background:rgba(255,202,58,.15);color:#ffca3a;border-color:rgba(255,202,58,.3)}
+.oc-3{background:rgba(255,82,82,.15);color:#ff8080;border-color:rgba(255,82,82,.3)}
+.oc-4{background:rgba(192,132,252,.15);color:#c084fc;border-color:rgba(192,132,252,.3)}
+.oc-5{background:rgba(255,140,66,.15);color:#ff8c42;border-color:rgba(255,140,66,.3)}
+.oc-6{background:rgba(39,201,110,.15);color:#27c96e;border-color:rgba(39,201,110,.3)}
+
+@media(max-width:600px){
+  .match-cards{grid-template-columns:1fr}
+  .nav-tab{padding:7px 11px;font-size:12px}
+  .sc-stats{gap:8px}
+}
+
+/* ── WHATSAPP CARD ── */
+.wa-btn{
+  display:flex;align-items:center;gap:7px;
+  background:#25d366;border:none;color:#fff;
+  font-family:inherit;font-size:13px;font-weight:700;
+  padding:8px 16px;border-radius:99px;
+  white-space:nowrap;transition:.15s;
+  box-shadow:0 0 0 0 rgba(37,211,102,0);
+}
+.wa-btn:hover{background:#1fb855;box-shadow:0 0 18px rgba(37,211,102,.4)}
+.modal-bg{
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border-hi);border-radius:10px;
+  width:100%;max-width:560px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.modal-close{background:none;border:none;color:var(--txt3);font-size:22px;line-height:1;padding:0 4px;transition:.15s}
+.modal-close:hover{color:var(--txt)}
+.modal-body{padding:20px}
+.day-selector{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.day-sel-btn{
+  background:var(--card);border:1px solid var(--border);color:var(--txt2);
+  font-family:inherit;font-size:11px;font-weight:600;padding:5px 12px;border-radius:99px;transition:.15s;white-space:nowrap;
+}
+.day-sel-btn:hover{border-color:var(--border-hi);color:var(--txt)}
+.day-sel-btn.on{background:#25d366;border-color:#25d366;color:#fff}
+.wa-preview{
+  background:#0d1f15;border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;font-family:'Space Mono',monospace;font-size:11.5px;line-height:1.75;
+  color:#deeee4;white-space:pre-wrap;word-break:break-word;
+  max-height:320px;overflow-y:auto;margin-bottom:14px;
+}
+.wa-actions{display:flex;gap:10px;flex-wrap:wrap}
+.wa-copy-btn{
+  flex:1;background:var(--card-hi);border:1px solid var(--border-hi);color:var(--txt);
+  font-family:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:var(--r);transition:.15s;
+}
+.wa-copy-btn:hover{border-color:var(--lime);color:var(--lime)}
+.wa-copy-btn.copied{background:rgba(168,255,71,.15);border-color:var(--lime);color:var(--lime)}
+.wa-send-btn{
+  flex:1;background:#25d366;border:none;color:#fff;
+  font-family:inherit;font-size:13px;font-weight:700;padding:10px;border-radius:var(--r);transition:.15s;
+}
+.wa-send-btn:hover{background:#1fb855}
+</style>
+</head>
+<body>
+
+<div id="ball-cursor">⚽</div>
+
+<header>
+  <div class="hinner">
+    <div class="logo"><span class="live-dot"></span>🩲 Chaddi Gang <span style="color:var(--txt3);font-weight:400">· WC2026</span></div>
+    <div id="today-badge-wrap"></div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="nav-tabs">
+        <button class="nav-tab on" onclick="go('matches')">📅 Matches</button>
+        <button class="nav-tab" onclick="go('squads')">👕 Squads</button>
+      </div>
+      <button class="wa-btn" onclick="openWA()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.114.553 4.098 1.523 5.825L.057 23.5a.5.5 0 0 0 .614.612l5.796-1.499A11.937 11.937 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.936 9.936 0 0 1-5.15-1.432l-.37-.22-3.827.99 1.017-3.717-.242-.384A9.961 9.961 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Share to Group
+      </button>
+      <div class="hright mono" id="hdate"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="today-strip"></div>
+
+  <!-- ══ MATCHES VIEW ══════════════════════════════════════════ -->
+  <div class="section on" id="sec-matches">
+    <div class="view-title">Match Calendar</div>
+    <div class="view-sub">Every group-stage match · who's playing · which Chaddi Gang squads have players in each game</div>
+    <div id="matches-content"></div>
+  </div>
+
+  <!-- ══ SQUADS VIEW ═══════════════════════════════════════════ -->
+  <div class="section" id="sec-squads">
+    <div class="view-title">Squad Tracker</div>
+    <div class="view-sub">See each manager's full 15 · filter by who's active today · click any squad to expand</div>
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="squad-search" type="text" placeholder="Search player, country…" oninput="squadSearch(this.value)">
+      </div>
+      <div class="manager-filter" id="manager-filter"></div>
+    </div>
+    <div id="squads-content"></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// CORE DATA
+// ─────────────────────────────────────────────────────────────
+
+const TODAY = new Date();
+TODAY.setHours(12,0,0,0); // normalise to noon so timezone shifts don't flip the date
+function toISO(d){ return d.toISOString().slice(0,10) }
+function addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r }
+const TODAY_STR = toISO(TODAY);
+
+const FLAGS = {
+  France:"🇫🇷", Portugal:"🇵🇹", Argentina:"🇦🇷", England:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+  Croatia:"🇭🇷", Uruguay:"🇺🇾", Norway:"🇳🇴", Spain:"🇪🇸",
+  Brazil:"🇧🇷", Netherlands:"🇳🇱", Belgium:"🇧🇪", Germany:"🇩🇪",
+  Morocco:"🇲🇦", Scotland:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", Türkiye:"🇹🇷", Colombia:"🇨🇴",
+  "Korea Republic":"🇰🇷", Czechia:"🇨🇿",
+  "Cape Verde":"🇨🇻", Uruguay:"🇺🇾", Algeria:"🇩🇿", Austria:"🇦🇹",
+  "DR Congo":"🇨🇩", Uzbekistan:"🇺🇿", Ghana:"🇬🇭", Panama:"🇵🇦",
+  Croatia:"🇭🇷", Curacao:"🇨🇼","Ivory Coast":"🇨🇮", Ecuador:"🇪🇨",
+  Japan:"🇯🇵", Sweden:"🇸🇪", Tunisia:"🇹🇳", Egypt:"🇪🇬",
+  Iran:"🇮🇷","New Zealand":"🇳🇿","Saudi Arabia":"🇸🇦", Iraq:"🇮🇶",
+  Senegal:"🇸🇳", Haiti:"🇭🇹","South Africa":"🇿🇦","South Korea":"🇰🇷",
+  Mexico:"🇲🇽", Canada:"🇨🇦", USA:"🇺🇸", Qatar:"🇶🇦",
+  Switzerland:"🇨🇭", Bosnia:"🇧🇦", Paraguay:"🇵🇾", Australia:"🇦🇺",
+  Jordan:"🇯🇴",
+};
+function flag(c){ return FLAGS[c]||"🏳️" }
+
+// All group-stage matches with groups
+const ALL_MATCHES = [
+  // Jun 11
+  {date:"2026-06-11",t1:"Mexico",      t2:"South Africa",   group:"A"},
+  {date:"2026-06-11",t1:"South Korea", t2:"Czechia",         group:"A"},
+  // Jun 12
+  {date:"2026-06-12",t1:"Canada",      t2:"Bosnia",          group:"B"},
+  {date:"2026-06-12",t1:"USA",         t2:"Paraguay",        group:"D"},
+  // Jun 13
+  {date:"2026-06-13",t1:"Switzerland", t2:"Qatar",           group:"B"},
+  {date:"2026-06-13",t1:"Brazil",      t2:"Morocco",         group:"C"},
+  {date:"2026-06-13",t1:"Haiti",       t2:"Scotland",        group:"C"},
+  // Jun 14
+  {date:"2026-06-14",t1:"Australia",   t2:"Türkiye",         group:"D"},
+  {date:"2026-06-14",t1:"Germany",     t2:"Curacao",         group:"E"},
+  {date:"2026-06-14",t1:"Netherlands", t2:"Japan",           group:"F"},
+  {date:"2026-06-14",t1:"Ivory Coast", t2:"Ecuador",         group:"E"},
+  // Jun 15
+  {date:"2026-06-15",t1:"Spain",       t2:"Cape Verde",      group:"H"},
+  {date:"2026-06-15",t1:"Belgium",     t2:"Egypt",           group:"G"},
+  {date:"2026-06-15",t1:"Saudi Arabia",t2:"Uruguay",         group:"H"},
+  {date:"2026-06-15",t1:"Iran",        t2:"New Zealand",     group:"G"},
+  // Jun 16
+  {date:"2026-06-16",t1:"France",      t2:"Senegal",         group:"I"},
+  {date:"2026-06-16",t1:"Iraq",        t2:"Norway",          group:"I"},
+  {date:"2026-06-16",t1:"Argentina",   t2:"Algeria",         group:"J"},
+  {date:"2026-06-16",t1:"Austria",     t2:"Jordan",          group:"J"},
+  // Jun 17
+  {date:"2026-06-17",t1:"Portugal",    t2:"DR Congo",        group:"K"},
+  {date:"2026-06-17",t1:"England",     t2:"Croatia",         group:"L"},
+  {date:"2026-06-17",t1:"Ghana",       t2:"Panama",          group:"L"},
+  {date:"2026-06-17",t1:"Uzbekistan",  t2:"Colombia",        group:"K"},
+  // Jun 18
+  {date:"2026-06-18",t1:"Czechia",     t2:"South Africa",    group:"A"},
+  {date:"2026-06-18",t1:"Mexico",      t2:"South Korea",     group:"A"},
+  {date:"2026-06-18",t1:"Canada",      t2:"Qatar",           group:"B"},
+  {date:"2026-06-18",t1:"Switzerland", t2:"Bosnia",          group:"B"},
+  // Jun 19
+  {date:"2026-06-19",t1:"Scotland",    t2:"Morocco",         group:"C"},
+  {date:"2026-06-19",t1:"Brazil",      t2:"Haiti",           group:"C"},
+  {date:"2026-06-19",t1:"Australia",   t2:"Paraguay",        group:"D"},
+  {date:"2026-06-19",t1:"USA",         t2:"Türkiye",         group:"D"},
+  {date:"2026-06-19",t1:"Sweden",      t2:"Tunisia",         group:"F"},
+  // Jun 20
+  {date:"2026-06-20",t1:"Netherlands", t2:"Sweden",          group:"F"},
+  {date:"2026-06-20",t1:"Germany",     t2:"Ivory Coast",     group:"E"},
+  {date:"2026-06-20",t1:"Ecuador",     t2:"Curacao",         group:"E"},
+  // Jun 21
+  {date:"2026-06-21",t1:"Spain",       t2:"Saudi Arabia",    group:"H"},
+  {date:"2026-06-21",t1:"Belgium",     t2:"Iran",            group:"G"},
+  {date:"2026-06-21",t1:"Uruguay",     t2:"Cape Verde",      group:"H"},
+  {date:"2026-06-21",t1:"New Zealand", t2:"Egypt",           group:"G"},
+  // Jun 22
+  {date:"2026-06-22",t1:"France",      t2:"Iraq",            group:"I"},
+  {date:"2026-06-22",t1:"Norway",      t2:"Senegal",         group:"I"},
+  {date:"2026-06-22",t1:"Argentina",   t2:"Austria",         group:"J"},
+  {date:"2026-06-22",t1:"Jordan",      t2:"Algeria",         group:"J"},
+  // Jun 23
+  {date:"2026-06-23",t1:"Portugal",    t2:"Uzbekistan",      group:"K"},
+  {date:"2026-06-23",t1:"Colombia",    t2:"DR Congo",        group:"K"},
+  {date:"2026-06-23",t1:"England",     t2:"Ghana",           group:"L"},
+  {date:"2026-06-23",t1:"Panama",      t2:"Croatia",         group:"L"},
+  // Jun 25
+  {date:"2026-06-25",t1:"Mexico",      t2:"Czechia",         group:"A"},
+  {date:"2026-06-25",t1:"South Korea", t2:"South Africa",    group:"A"},
+  {date:"2026-06-25",t1:"Germany",     t2:"Ecuador",         group:"E"},
+  {date:"2026-06-25",t1:"Ivory Coast", t2:"Curacao",         group:"E"},
+  // Jun 26
+  {date:"2026-06-26",t1:"France",      t2:"Norway",          group:"I"},
+  {date:"2026-06-26",t1:"Senegal",     t2:"Iraq",            group:"I"},
+  {date:"2026-06-26",t1:"Spain",       t2:"Uruguay",         group:"H"},
+  {date:"2026-06-26",t1:"Cape Verde",  t2:"Saudi Arabia",    group:"H"},
+  {date:"2026-06-26",t1:"Canada",      t2:"Bosnia",          group:"B"},
+  {date:"2026-06-26",t1:"Switzerland", t2:"Qatar",           group:"B"},
+  {date:"2026-06-26",t1:"Australia",   t2:"USA",             group:"D"},
+  {date:"2026-06-26",t1:"Paraguay",    t2:"Türkiye",         group:"D"},
+  // Jun 27
+  {date:"2026-06-27",t1:"England",     t2:"Panama",          group:"L"},
+  {date:"2026-06-27",t1:"Croatia",     t2:"Ghana",           group:"L"},
+  {date:"2026-06-27",t1:"Argentina",   t2:"Jordan",          group:"J"},
+  {date:"2026-06-27",t1:"Algeria",     t2:"Austria",         group:"J"},
+  {date:"2026-06-27",t1:"Portugal",    t2:"Colombia",        group:"K"},
+  {date:"2026-06-27",t1:"DR Congo",    t2:"Uzbekistan",      group:"K"},
+  {date:"2026-06-27",t1:"Netherlands", t2:"Japan",           group:"F"},
+  {date:"2026-06-27",t1:"Tunisia",     t2:"Sweden",          group:"F"},
+  {date:"2026-06-27",t1:"Belgium",     t2:"New Zealand",     group:"G"},
+  {date:"2026-06-27",t1:"Iran",        t2:"Egypt",           group:"G"},
+];
+
+// All 7 squads
+const MANAGERS = [
+  {name:"VARgin FC", abbr:"VRGN", color:0, players:[
+    {n:"Bradley Barcola",   c:"France",      p:"FWD"},
+    {n:"Gonçalo Ramos",     c:"Portugal",    p:"FWD"},
+    {n:"Julián Álvarez",    c:"Argentina",   p:"FWD"},
+    {n:"Declan Rice",       c:"England",     p:"MID"},
+    {n:"Luka Modrić",       c:"Croatia",     p:"MID"},
+    {n:"Manuel Ugarte",     c:"Uruguay",     p:"MID"},
+    {n:"Martin Ødegaard",   c:"Norway",      p:"MID"},
+    {n:"Pedri",             c:"Spain",       p:"MID"},
+    {n:"Josko Gvardiol",    c:"Croatia",     p:"DEF"},
+    {n:"Marc Cucurella",    c:"Spain",       p:"DEF"},
+    {n:"Marquinhos",        c:"Brazil",      p:"DEF"},
+    {n:"Virgil van Dijk",   c:"Netherlands", p:"DEF"},
+    {n:"William Saliba",    c:"France",      p:"DEF"},
+    {n:"Thibaut Courtois",  c:"Belgium",     p:"GK"},
+    {n:"Michael Olise",     c:"France",      p:"FWD"},
+  ]},
+  {name:"Boom Xhakalaka", abbr:"BOOM", color:1, players:[
+    {n:"José Manuel López", c:"Argentina",   p:"FWD"},
+    {n:"Lionel Messi",      c:"Argentina",   p:"FWD"},
+    {n:"Matheus Cunha",     c:"Brazil",      p:"FWD"},
+    {n:"Casemiro",          c:"Brazil",      p:"MID"},
+    {n:"Kevin De Bruyne",   c:"Belgium",     p:"MID"},
+    {n:"Scott McTominay",   c:"Scotland",    p:"MID"},
+    {n:"Vitinha",           c:"Portugal",    p:"MID"},
+    {n:"Dayot Upamecano",   c:"France",      p:"DEF"},
+    {n:"Gabriel",           c:"Brazil",      p:"DEF"},
+    {n:"Ibrahima Konaté",   c:"France",      p:"DEF"},
+    {n:"Nuno Mendes",       c:"Portugal",    p:"DEF"},
+    {n:"Diogo Costa",       c:"Portugal",    p:"GK"},
+    {n:"Kenan Yıldız",      c:"Türkiye",     p:"FWD"},
+    {n:"Frenkie de Jong",   c:"Netherlands", p:"MID"},
+    {n:"Warren Zaïre-Emery",c:"France",      p:"MID"},
+  ]},
+  {name:"The Last Messi-aah", abbr:"MESS", color:2, players:[
+    {n:"Arda Güler",        c:"Türkiye",     p:"FWD"},
+    {n:"Désiré Doué",       c:"France",      p:"FWD"},
+    {n:"Harry Kane",        c:"England",     p:"FWD"},
+    {n:"Kai Havertz",       c:"Germany",     p:"FWD"},
+    {n:"Jude Bellingham",   c:"England",     p:"MID"},
+    {n:"Tijjani Reijnders", c:"Netherlands", p:"MID"},
+    {n:"Achraf Hakimi",     c:"Morocco",     p:"DEF"},
+    {n:"John Stones",       c:"England",     p:"DEF"},
+    {n:"Pedro Porro",       c:"Spain",       p:"DEF"},
+    {n:"David Raya",        c:"Spain",       p:"GK"},
+    {n:"Bruno Guimarães",   c:"Brazil",      p:"MID"},
+    {n:"Enzo Fernández",    c:"Argentina",   p:"MID"},
+    {n:"Matheus Nunes",     c:"Portugal",    p:"MID"},
+    {n:"David Raum",        c:"Germany",     p:"DEF"},
+    {n:"Jules Koundé",      c:"France",      p:"DEF"},
+  ]},
+  {name:"Allah ke Bande 🕊️", abbr:"AKB", color:3, players:[
+    {n:"Cristiano Ronaldo", c:"Portugal",    p:"FWD"},
+    {n:"Erling Haaland",    c:"Norway",      p:"FWD"},
+    {n:"Kylian Mbappé",     c:"France",      p:"FWD"},
+    {n:"John McGinn",       c:"Scotland",    p:"MID"},
+    {n:"Jordan Henderson",  c:"England",     p:"MID"},
+    {n:"Leon Goretzka",     c:"Germany",     p:"MID"},
+    {n:"Rúben Neves",       c:"Portugal",    p:"MID"},
+    {n:"Tomáš Souček",      c:"Czechia",     p:"MID"},
+    {n:"Eric García",       c:"Spain",       p:"DEF"},
+    {n:"Gonzalo Montiel",   c:"Argentina",   p:"DEF"},
+    {n:"Lucas Digne",       c:"France",      p:"DEF"},
+    {n:"Cody Gakpo",        c:"Netherlands", p:"FWD"},
+    {n:"Emiliano Martínez", c:"Argentina",   p:"GK"},
+    {n:"Kobbie Mainoo",     c:"England",     p:"MID"},
+    {n:"Gonçalo Inácio",    c:"Portugal",    p:"DEF"},
+  ]},
+  {name:"Expected Goals, Unexpected Tear", abbr:"EGUT", color:4, players:[
+    {n:"Kang-in Lee",       c:"South Korea",   p:"FWD"},
+    {n:"Lautaro Martínez",  c:"Argentina",   p:"FWD"},
+    {n:"Marcus Rashford",   c:"England",     p:"FWD"},
+    {n:"Rafael Leão",       c:"Portugal",    p:"FWD"},
+    {n:"Bernardo Silva",    c:"Portugal",    p:"MID"},
+    {n:"Bruno Fernandes",   c:"Portugal",    p:"MID"},
+    {n:"Florian Wirtz",     c:"Germany",     p:"MID"},
+    {n:"Jamal Musiala",     c:"Germany",     p:"MID"},
+    {n:"Rodrigo De Paul",   c:"Argentina",   p:"MID"},
+    {n:"Cristian Romero",   c:"Argentina",   p:"DEF"},
+    {n:"Joshua Kimmich",    c:"Germany",     p:"DEF"},
+    {n:"Jurriën Timber",    c:"Netherlands", p:"DEF"},
+    {n:"Jordan Pickford",   c:"England",     p:"GK"},
+    {n:"Lucas Hernández",   c:"France",      p:"DEF"},
+    {n:"Kieran Tierney",    c:"Scotland",    p:"DEF"},
+  ]},
+  {name:"Bahar-se-lona", abbr:"BSL", color:5, players:[
+    {n:"Anthony Gordon",    c:"England",     p:"FWD"},
+    {n:"Jérémy Doku",       c:"Belgium",     p:"FWD"},
+    {n:"João Félix",        c:"Portugal",    p:"FWD"},
+    {n:"Ousmane Dembélé",   c:"France",      p:"FWD"},
+    {n:"Aurélien Tchouaméni",c:"France",     p:"MID"},
+    {n:"Gavi",              c:"Spain",       p:"MID"},
+    {n:"João Neves",        c:"Portugal",    p:"MID"},
+    {n:"Rayan Cherki",      c:"France",      p:"MID"},
+    {n:"Rodri",             c:"Spain",       p:"MID"},
+    {n:"Bremer",            c:"Brazil",      p:"DEF"},
+    {n:"Maxi Araújo",       c:"Uruguay",     p:"DEF"},
+    {n:"Nahuel Molina",     c:"Argentina",   p:"DEF"},
+    {n:"Nathan Aké",        c:"Netherlands", p:"DEF"},
+    {n:"Jonathan Tah",      c:"Germany",     p:"DEF"},
+    {n:"Marc Guéhi",        c:"England",     p:"DEF"},
+  ]},
+  {name:"Que mira bobo", abbr:"QMB 🎯", color:6, players:[
+    {n:"Bukayo Saka",       c:"England",     p:"FWD"},
+    {n:"Endrick",           c:"Brazil",      p:"FWD"},
+    {n:"Ferran Torres",     c:"Spain",       p:"FWD"},
+    {n:"Alexis Mac Allister",c:"Argentina",  p:"MID"},
+    {n:"Dani Olmo",         c:"Spain",       p:"MID"},
+    {n:"Eberechi Eze",      c:"England",     p:"MID"},
+    {n:"Federico Valverde", c:"Uruguay",     p:"MID"},
+    {n:"Antonio Rüdiger",   c:"Germany",     p:"DEF"},
+    {n:"Denzel Dumfries",   c:"Netherlands", p:"DEF"},
+    {n:"João Cancelo",      c:"Portugal",    p:"DEF"},
+    {n:"Lisandro Martínez", c:"Argentina",   p:"DEF"},
+    {n:"Thomas Meunier",    c:"Belgium",     p:"DEF"},
+    {n:"Lamine Yamal",      c:"Spain",       p:"FWD"},
+    {n:"Leroy Sané",        c:"Germany",     p:"MID"},
+    {n:"Diogo Dalot",       c:"Portugal",    p:"DEF"},
+  ]},
+];
+
+// ─────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────
+
+function fmtDate(str){
+  const d = new Date(str+'T12:00:00');
+  return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+}
+function fmtDateShort(str){
+  const d = new Date(str+'T12:00:00');
+  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+}
+function diffDays(str){
+  const d = new Date(str+'T12:00:00');
+  return Math.round((d - TODAY) / 86400000);
+}
+function matchStatus(str){
+  const diff = diffDays(str);
+  if(diff === 0) return "today";
+  if(diff === 1) return "tomorrow";
+  if(diff >= 2 && diff <= 4) return "soon";
+  return "later";
+}
+function statusPill(str){
+  const s = matchStatus(str);
+  const labels = {today:"⚡ TODAY",tomorrow:"Tomorrow",soon:fmtDateShort(str),later:fmtDateShort(str)};
+  return `<span class="status-pill sp-${s}">${labels[s]}</span>`;
+}
+
+// For each match, get all players across all managers that play in it
+function getMatchPlayers(match){
+  const teams = new Set([match.t1, match.t2]);
+  const result = []; // [{manager, player}]
+  MANAGERS.forEach(mgr => {
+    mgr.players.forEach(p => {
+      if(teams.has(p.c)){
+        result.push({mgr, player:p});
+      }
+    });
+  });
+  return result;
+}
+
+// Group match players by manager
+function groupByManager(matchPlayers){
+  const map = {};
+  matchPlayers.forEach(({mgr, player}) => {
+    if(!map[mgr.name]) map[mgr.name] = {mgr, players:[]};
+    map[mgr.name].players.push(player);
+  });
+  return Object.values(map);
+}
+
+// Next match date for a country
+function nextMatchDate(country){
+  const upcoming = ALL_MATCHES
+    .filter(m => (m.t1===country||m.t2===country) && m.date >= TODAY_STR)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  return upcoming[0] || null;
+}
+
+function countPlayingToday(mgr){
+  return mgr.players.filter(p => {
+    return ALL_MATCHES.some(m => m.date===TODAY_STR && (m.t1===p.c||m.t2===p.c));
+  }).length;
+}
+
+function countPlayingOn(mgr, dateStr){
+  return mgr.players.filter(p => {
+    return ALL_MATCHES.some(m => m.date===dateStr && (m.t1===p.c||m.t2===p.c));
+  }).length;
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER: TODAY STRIP
+// ─────────────────────────────────────────────────────────────
+function renderTodayStrip(){
+  const el = document.getElementById('today-strip');
+  const hdate = document.getElementById('hdate');
+  const badge = document.getElementById('today-badge-wrap');
+
+  const dn = TODAY.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  hdate.textContent = dn;
+
+  const todayMatches = ALL_MATCHES.filter(m => m.date === TODAY_STR);
+
+  if(!todayMatches.length){
+    // Find next match day
+    const next = ALL_MATCHES.filter(m=>m.date>TODAY_STR).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    badge.innerHTML = `<span class="today-badge">No matches today</span>`;
+    el.innerHTML = `
+      <div class="ts-title"><span class="live-dot" style="background:var(--txt3);box-shadow:none;animation:none"></span>No Matches Today</div>
+      <div class="no-match-today">Next matches: <strong>${next ? fmtDate(next.date) : '—'}</strong> — head to the Matches tab to see what's coming up.</div>`;
+    return;
+  }
+
+  badge.innerHTML = `<span class="today-badge">⚡ ${todayMatches.length} match${todayMatches.length>1?'es':''} today</span>`;
+
+  const cards = todayMatches.map(m => {
+    const mp = getMatchPlayers(m);
+    const grouped = groupByManager(mp);
+    const ownerChips = grouped.map(g =>
+      `<span class="owner-tag oc-${g.mgr.color}">${g.mgr.abbr} <strong>${g.players.length}</strong></span>`
+    ).join('');
+    return `
+      <div class="ts-match">
+        <div class="ts-match-teams">
+          ${flag(m.t1)} ${m.t1} <span class="ts-match-vs">vs</span> ${flag(m.t2)} ${m.t2}
+          <span style="font-size:10px;color:var(--txt3);margin-left:4px">Grp ${m.group}</span>
+        </div>
+        <div class="ts-owner-row">
+          ${ownerChips || '<span style="font-size:10px;color:var(--txt3)">No squad players</span>'}
+        </div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="ts-title"><span class="live-dot"></span>Today's Matches — ${fmtDateShort(TODAY_STR)}</div>
+    <div class="ts-matches">${cards}</div>`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER: MATCHES VIEW
+// ─────────────────────────────────────────────────────────────
+function renderMatches(){
+  const el = document.getElementById('matches-content');
+  const upcoming = ALL_MATCHES.filter(m => m.date >= TODAY_STR);
+
+  // Group by date
+  const byDate = {};
+  upcoming.forEach(m => {
+    if(!byDate[m.date]) byDate[m.date] = [];
+    byDate[m.date].push(m);
+  });
+
+  el.innerHTML = Object.entries(byDate).sort(([a],[b])=>a.localeCompare(b)).map(([date, matches]) => {
+    const isToday = date === TODAY_STR;
+    const totalPlayers = matches.reduce((acc, m) => acc + getMatchPlayers(m).length, 0);
+
+    const cards = matches.map(m => {
+      const mp = getMatchPlayers(m);
+      const grouped = groupByManager(mp);
+      const totalCount = mp.length;
+      const badgeCls = totalCount === 0 ? 'zero' : totalCount >= 4 ? 'many' : 'some';
+
+      // Player lines grouped by manager
+      const playerLines = grouped.map(g => {
+        return g.players.map(p => `
+          <div class="player-line">
+            <span class="pl-owner owner-tag oc-${g.mgr.color}">${g.mgr.abbr}</span>
+            <span class="pl-country">${flag(p.c)}</span>
+            <span class="pl-name">${p.n}</span>
+            <span class="pos-tag pos-${p.p}">${p.p}</span>
+          </div>`).join('');
+      }).join('');
+
+      const playersSection = totalCount > 0
+        ? `<div class="mc-players"><div class="mc-group-label">${totalCount} squad player${totalCount>1?'s':''} in this match</div>${playerLines}</div>`
+        : `<div class="mc-no-players">No squad players in this match</div>`;
+
+      return `
+        <div class="match-card ${totalCount>0?'has-players':''} ${isToday?'is-today':''}">
+          <div class="mc-top">
+            <div class="mc-flags">${flag(m.t1)} <span class="mc-vs">vs</span> ${flag(m.t2)}</div>
+            <div class="mc-teams">
+              <div class="mc-t1">${m.t1}</div>
+              <div class="mc-t2">${m.t2}</div>
+            </div>
+            <div style="font-size:10px;color:var(--txt3);text-align:center;margin-right:4px">Grp<br>${m.group}</div>
+            <div class="mc-count-badge ${badgeCls}">${totalCount}</div>
+          </div>
+          ${playersSection}
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="day-block">
+        <div class="day-header ${isToday?'day-is-today':''}">
+          <div class="day-label">${isToday ? '⚡ ' : ''}${fmtDate(date)}</div>
+          <div class="day-date mono">${date}</div>
+          <div class="day-count">${matches.length} match${matches.length>1?'es':''} · ${totalPlayers} squad player${totalPlayers!==1?'s':''} active</div>
+        </div>
+        <div class="match-cards">${cards}</div>
+      </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER: SQUADS VIEW
+// ─────────────────────────────────────────────────────────────
+let activeFilter = 'all';
+let searchQ = '';
+
+function renderManagerFilter(){
+  const el = document.getElementById('manager-filter');
+  const tomorrowStr = toISO(addDays(TODAY,1));
+
+  const filters = [
+    {key:'all',    label:'All Teams'},
+    {key:'today',  label:`Playing Today`},
+    {key:'tomorrow',label:`Playing Tomorrow`},
+  ];
+
+  el.innerHTML = filters.map(f => {
+    let cnt = '';
+    if(f.key==='today') cnt = MANAGERS.filter(m=>countPlayingToday(m)>0).length;
+    if(f.key==='tomorrow') cnt = MANAGERS.filter(m=>countPlayingOn(m,tomorrowStr)>0).length;
+    return `<button class="mf-btn ${activeFilter===f.key?'on':''}" onclick="setFilter('${f.key}')">
+      ${f.label}${cnt!==''?` <span class="cnt">${cnt}</span>`:''}
+    </button>`;
+  }).join('');
+}
+
+function setFilter(key){
+  activeFilter = key;
+  renderManagerFilter();
+  renderSquads();
+}
+
+function squadSearch(q){
+  searchQ = q.toLowerCase();
+  renderSquads();
+}
+
+function renderSquads(){
+  const el = document.getElementById('squads-content');
+  const tomorrowStr = toISO(addDays(TODAY,1));
+
+  let managers = MANAGERS;
+
+  // Filter
+  if(activeFilter==='today') managers = managers.filter(m=>countPlayingToday(m)>0);
+  if(activeFilter==='tomorrow') managers = managers.filter(m=>countPlayingOn(m,tomorrowStr)>0);
+
+  // Search
+  if(searchQ) {
+    managers = managers.filter(m =>
+      m.name.toLowerCase().includes(searchQ) ||
+      m.players.some(p => p.n.toLowerCase().includes(searchQ) || p.c.toLowerCase().includes(searchQ))
+    );
+  }
+
+  if(!managers.length){
+    el.innerHTML = '<div class="empty">No squads match this filter.</div>';
+    return;
+  }
+
+  el.innerHTML = managers.map((mgr,idx) => {
+    const todayCount = countPlayingToday(mgr);
+    const tomCount = countPlayingOn(mgr, tomorrowStr);
+    const totalActive = mgr.players.filter(p => {
+      return ALL_MATCHES.some(m => m.date >= TODAY_STR && (m.t1===p.c||m.t2===p.c));
+    }).length;
+
+    // Player rows
+    const playerRows = mgr.players.map(p => {
+      const next = nextMatchDate(p.c);
+      let nextHtml = '<span class="match-week">—</span>';
+      if(next){
+        const s = matchStatus(next.date);
+        const opp = next.t1===p.c ? next.t2 : next.t1;
+        const label = s==='today' ? `⚡ TODAY vs ${opp}` :
+                      s==='tomorrow' ? `Tomorrow vs ${opp}` :
+                      `${fmtDateShort(next.date)} vs ${opp}`;
+        nextHtml = `<span class="match-${s}">${label}</span>`;
+      }
+
+      // Highlight row if player matches search
+      const highlighted = searchQ && (p.n.toLowerCase().includes(searchQ) || p.c.toLowerCase().includes(searchQ));
+
+      return `
+        <div class="sc-player-row" style="${highlighted?'background:rgba(168,255,71,.06);':''}">
+          <span class="sc-flag">${flag(p.c)}</span>
+          <span class="sc-pname">${p.n}</span>
+          <span class="sc-country">${p.c}</span>
+          <span class="pos-tag pos-${p.p}">${p.p}</span>
+          <span class="sc-next">${nextHtml}</span>
+        </div>`;
+    }).join('');
+
+    const isOpen = searchQ || activeFilter !== 'all';
+
+    return `
+      <div class="squad-card">
+        <div class="sc-head" onclick="toggleSquad(${idx})">
+          <div class="sc-name"><span class="owner-tag oc-${mgr.color}" style="margin-right:8px">${mgr.abbr}</span>${mgr.name}</div>
+          <div class="sc-stats">
+            <div class="sc-stat">
+              <div class="sv playing">${todayCount}</div>
+              <div class="sl">Today</div>
+            </div>
+            <div class="sc-stat">
+              <div class="sv tomorrow">${tomCount}</div>
+              <div class="sl">Tmw</div>
+            </div>
+            <div class="sc-stat">
+              <div class="sv" style="color:var(--txt2)">${totalActive}</div>
+              <div class="sl">Total</div>
+            </div>
+          </div>
+          <div class="sc-toggle ${isOpen?'open':''}">›</div>
+        </div>
+        <div class="sc-body ${isOpen?'open':''}" id="squad-body-${idx}">
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px;padding-top:4px;flex-wrap:wrap">
+            ${todayCount?`<span class="status-pill sp-today">${todayCount} playing today</span>`:''}
+            ${tomCount?`<span class="status-pill sp-tomorrow">${tomCount} playing tomorrow</span>`:''}
+          </div>
+          ${playerRows}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleSquad(idx){
+  const body = document.getElementById(`squad-body-${idx}`);
+  const head = body.previousElementSibling;
+  const toggle = head.querySelector('.sc-toggle');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  toggle.classList.toggle('open', !isOpen);
+}
+
+// ─────────────────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────────────────
+function go(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+}
+
+// ─────────────────────────────────────────────────────────────
+// WHATSAPP CARD GENERATOR
+// ─────────────────────────────────────────────────────────────
+let waSelectedDate = null; // set fresh each time modal opens
+
+function openWA(){
+  // Always recompute today so the modal is never stale
+  const nowStr = toISO(new Date());
+
+  // Default selection: today if there's a match, otherwise next match day
+  const upcomingDates = [...new Set(
+    ALL_MATCHES.filter(m=>m.date>=nowStr).map(m=>m.date)
+  )].sort().slice(0,10);
+
+  if(!upcomingDates.length){ alert('No upcoming matches left!'); return; }
+
+  // Keep previously selected date if it's still upcoming, else default to first
+  if(!waSelectedDate || !upcomingDates.includes(waSelectedDate)){
+    waSelectedDate = upcomingDates[0];
+  }
+
+  // Build modal if not already there
+  if(!document.getElementById('wa-modal')){
+    const el = document.createElement('div');
+    el.className = 'modal-bg';
+    el.id = 'wa-modal-bg';
+    el.innerHTML = `
+      <div class="modal" id="wa-modal">
+        <div class="modal-head">
+          <div class="modal-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.114.553 4.098 1.523 5.825L.057 23.5a.5.5 0 0 0 .614.612l5.796-1.499A11.937 11.937 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22a9.936 9.936 0 0 1-5.15-1.432l-.37-.22-3.827.99 1.017-3.717-.242-.384A9.961 9.961 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+            WhatsApp Matchday Card
+          </div>
+          <button class="modal-close" onclick="closeWA()">×</button>
+        </div>
+        <div class="modal-body">
+          <div style="font-size:12px;color:var(--txt2);margin-bottom:10px">Pick a matchday to generate the card for:</div>
+          <div class="day-selector" id="wa-day-selector"></div>
+          <div class="wa-preview" id="wa-preview"></div>
+          <div class="wa-actions">
+            <button class="wa-copy-btn" id="wa-copy-btn" onclick="copyWA()">📋 Copy Text</button>
+            <button class="wa-send-btn" onclick="sendWA()">WhatsApp →</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    el.addEventListener('click', e => { if(e.target===el) closeWA(); });
+  }
+
+  // Always repopulate the day selector fresh (date may have changed since last open)
+  buildWADaySelector(upcomingDates, nowStr);
+  refreshWAPreview();
+  document.getElementById('wa-modal-bg').classList.add('open');
+}
+
+function buildWADaySelector(upcomingDates, nowStr){
+  const sel = document.getElementById('wa-day-selector');
+  sel.innerHTML = upcomingDates.map(d => {
+    const isToday = d === nowStr;
+    const isTomorrow = d === toISO(addDays(new Date(), 1));
+    const label = isToday ? '⚡ Today' : isTomorrow ? '☀️ Tomorrow' : fmtDateShort(d);
+    return `<button class="day-sel-btn ${waSelectedDate===d?'on':''}" data-date="${d}" onclick="waSelectDay('${d}')">${label}</button>`;
+  }).join('');
+}
+
+function closeWA(){
+  const bg = document.getElementById('wa-modal-bg');
+  if(bg) bg.classList.remove('open');
+}
+
+function waSelectDay(date){
+  waSelectedDate = date;
+  document.querySelectorAll('.day-sel-btn').forEach(b=>{
+    b.classList.toggle('on', b.dataset.date === date);
+  });
+  refreshWAPreview();
+}
+
+function generateWAText(date){
+  const matches = ALL_MATCHES.filter(m=>m.date===date);
+  if(!matches.length) return 'No matches on this date.';
+
+  const isToday = date===TODAY_STR;
+  const dateLabel = isToday ? 'TODAY' : fmtDate(date).toUpperCase();
+
+  let lines = [];
+  lines.push(`⚽ *CHADDI GANG · WC2026*`);
+  lines.push(`📅 *${dateLabel}*`);
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+
+  // Total squad players active
+  const allActive = [];
+  MANAGERS.forEach(mgr => {
+    mgr.players.forEach(p => {
+      if(matches.some(m=>m.t1===p.c||m.t2===p.c)){
+        allActive.push({mgr,p});
+      }
+    });
+  });
+  lines.push(`🎯 *${allActive.length} squad players in action across ${matches.length} match${matches.length>1?'es':''}*`);
+  lines.push(``);
+
+  // Each match
+  matches.forEach(m => {
+    const mp = getMatchPlayers(m);
+    const grouped = groupByManager(mp);
+    lines.push(`${flag(m.t1)} *${m.t1}* vs *${m.t2}* ${flag(m.t2)}  _(Grp ${m.group})_`);
+    if(!grouped.length){
+      lines.push(`   — No squad players`);
+    } else {
+      grouped.forEach(g => {
+        const names = g.players.map(p=>`${p.n} (${p.p})`).join(', ');
+        lines.push(`   [${g.mgr.abbr}] ${names}`);
+      });
+    }
+    lines.push(``);
+  });
+
+  // Per-manager summary
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+  lines.push(`*Your squads today:*`);
+  MANAGERS.forEach(mgr => {
+    const activePlayers = mgr.players.filter(p=>matches.some(m=>m.t1===p.c||m.t2===p.c));
+    const emoji = activePlayers.length >= 4 ? '🔥' : activePlayers.length >= 2 ? '✅' : activePlayers.length === 1 ? '1️⃣' : '😴';
+    lines.push(`${emoji} *${mgr.name}* — ${activePlayers.length} player${activePlayers.length!==1?'s':''} active`);
+    if(activePlayers.length){
+      const names = activePlayers.map(p=>`${flag(p.c)} ${p.n}`).join(' · ');
+      lines.push(`   ${names}`);
+    }
+  });
+
+  lines.push(``);
+  lines.push(`_Generated by Chaddi Gang Tracker 🩲_`);
+  return lines.join('\n');
+}
+
+function refreshWAPreview(){
+  const text = generateWAText(waSelectedDate);
+  document.getElementById('wa-preview').textContent = text;
+  // Reset copy button
+  const btn = document.getElementById('wa-copy-btn');
+  if(btn){ btn.textContent='📋 Copy Text'; btn.classList.remove('copied'); }
+}
+
+function copyWA(){
+  const text = generateWAText(waSelectedDate);
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn = document.getElementById('wa-copy-btn');
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 Copy Text'; btn.classList.remove('copied'); }, 2500);
+  }).catch(()=>{
+    // Fallback for non-https
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const btn = document.getElementById('wa-copy-btn');
+    btn.textContent = '✅ Copied!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='📋 Copy Text'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+function sendWA(){
+  const text = generateWAText(waSelectedDate);
+  const encoded = encodeURIComponent(text);
+  window.open(`https://wa.me/?text=${encoded}`, '_blank');
+}
+
+// ─────────────────────────────────────────────────────────────
+// FOOTBALL CURSOR
+// ─────────────────────────────────────────────────────────────
+(function(){
+  const ball = document.getElementById('ball-cursor');
+  let mx=window.innerWidth/2, my=window.innerHeight/2;
+  let cx=mx, cy=my;
+  let kicking = false;
+
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+
+  // Kick animation on click
+  document.addEventListener('mousedown', () => {
+    if(kicking) return;
+    kicking = true;
+    ball.style.transform = 'translate(-50%,-50%) scale(1.5) rotate(30deg)';
+    setTimeout(() => {
+      ball.style.transform = 'translate(-50%,-50%) scale(1)';
+      kicking = false;
+    }, 200);
+  });
+
+  // Smooth follow loop
+  function loop(){
+    cx += (mx - cx) * 0.18;
+    cy += (my - cy) * 0.18;
+    ball.style.left = cx + 'px';
+    ball.style.top  = cy + 'px';
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // Hide on mobile (touch devices have no cursor)
+  if('ontouchstart' in window) ball.style.display='none';
+})();
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+renderTodayStrip();
+renderMatches();
+renderManagerFilter();
+renderSquads();
+</script>
+</body>
+</html>
